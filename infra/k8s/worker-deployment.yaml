@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cronflow-worker
+  namespace: cronflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cronflow-worker
+  template:
+    metadata:
+      labels:
+        app: cronflow-worker
+    spec:
+      containers:
+        - name: worker
+          image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/cronflow-worker:latest
+          envFrom:
+            - configMapRef:
+                name: cronflow-config
+            - secretRef:
+                name: cronflow-secrets

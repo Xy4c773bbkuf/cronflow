@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: cronflow
+      POSTGRES_PASSWORD: cronflow
+      POSTGRES_DB: cronflow
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cronflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+
+  tests:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql+psycopg2://cronflow:cronflow@postgres:5432/cronflow
+      REDIS_URL: redis://redis:6379/0
+      REDIS_QUEUE_NAME: cronflow:jobs
+      S3_BUCKET: cronflow-test-logs
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+    command: >
+      sh -c "until alembic upgrade head; do sleep 2; done &&
+      pytest"

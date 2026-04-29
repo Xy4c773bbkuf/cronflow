@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cronflow-scheduler
+  namespace: cronflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cronflow-scheduler
+  template:
+    metadata:
+      labels:
+        app: cronflow-scheduler
+    spec:
+      containers:
+        - name: scheduler
+          image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/cronflow-scheduler:latest
+          envFrom:
+            - configMapRef:
+                name: cronflow-config
+            - secretRef:
+                name: cronflow-secrets

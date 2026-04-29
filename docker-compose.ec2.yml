@@ -1,0 +1,35 @@
+services:
+  api:
+    restart: unless-stopped
+    ports: []
+
+  scheduler:
+    restart: unless-stopped
+
+  worker:
+    restart: unless-stopped
+
+  postgres:
+    restart: unless-stopped
+    ports: []
+
+  redis:
+    restart: unless-stopped
+    ports: []
+
+  prometheus:
+    restart: unless-stopped
+    ports: []
+
+  grafana:
+    restart: unless-stopped
+    ports: []
+
+  minio:
+    restart: unless-stopped
+    ports: []
+
+  frontend:
+    restart: unless-stopped
+    ports:
+      - "80:80"

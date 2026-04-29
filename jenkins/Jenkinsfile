@@ -1,0 +1,62 @@
+pipeline {
+  agent any
+
+  environment {
+    AWS_REGION = 'us-east-1'
+    AWS_ACCOUNT_ID = credentials('aws-account-id')
+    ECR_REGISTRY = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+    IMAGE_TAG = "${env.BUILD_NUMBER}"
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Test') {
+      steps {
+        sh 'docker compose -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from tests'
+      }
+      post {
+        always {
+          sh 'docker compose -f docker-compose.test.yml down -v'
+        }
+      }
+    }
+
+    stage('Build Images') {
+      steps {
+        sh 'docker build -f api/Dockerfile -t ${ECR_REGISTRY}/cronflow-api:${IMAGE_TAG} .'
+        sh 'docker build -f scheduler/Dockerfile -t ${ECR_REGISTRY}/cronflow-scheduler:${IMAGE_TAG} .'
+        sh 'docker build -f worker/Dockerfile -t ${ECR_REGISTRY}/cronflow-worker:${IMAGE_TAG} .'
+      }
+    }
+
+    stage('Push Images') {
+      steps {
+        sh 'aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}'
+        sh 'docker push ${ECR_REGISTRY}/cronflow-api:${IMAGE_TAG}'
+        sh 'docker push ${ECR_REGISTRY}/cronflow-scheduler:${IMAGE_TAG}'
+        sh 'docker push ${ECR_REGISTRY}/cronflow-worker:${IMAGE_TAG}'
+      }
+    }
+
+    stage('Deploy') {
+      steps {
+        sh '''
+          aws eks update-kubeconfig --region ${AWS_REGION} --name cronflow-eks
+          kubectl apply -f infra/k8s/namespace.yaml
+          kubectl apply -f infra/k8s/configmap.yaml
+          kubectl apply -f infra/k8s/secret.yaml
+          sed "s/:latest/:${IMAGE_TAG}/g" infra/k8s/api-deployment.yaml | kubectl apply -f -
+          sed "s/:latest/:${IMAGE_TAG}/g" infra/k8s/scheduler-deployment.yaml | kubectl apply -f -
+          sed "s/:latest/:${IMAGE_TAG}/g" infra/k8s/worker-deployment.yaml | kubectl apply -f -
+          kubectl apply -f infra/k8s/service.yaml
+          kubectl apply -f infra/k8s/keda-worker-scaledobject.yaml
+        '''
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cronflow-config
+  namespace: cronflow
+data:
+  APP_NAME: cronflow
+  APP_ENV: production
+  API_HOST: 0.0.0.0
+  API_PORT: "8000"
+  REDIS_QUEUE_NAME: cronflow:jobs
+  SCHEDULER_POLL_INTERVAL_S: "30"
+  WORKER_SLEEP_S: "5"
+  LOG_LEVEL: INFO
+  AWS_REGION: us-east-1

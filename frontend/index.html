@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cronflow Control Plane</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="background-grid"></div>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Distributed Cron Scheduler</p>
+          <h1>Cronflow Control Plane</h1>
+          <p class="hero-copy">
+            Create jobs, trigger runs, and inspect the live scheduler from one dashboard.
+          </p>
+        </div>
+        <div class="status-card">
+          <h2>API Status</h2>
+          <p id="health-status" class="status-pill status-pending">Checking</p>
+          <p id="health-detail" class="status-detail">Waiting for `/health` response.</p>
+        </div>
+      </section>
+
+      <section class="panel form-panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Create Job</p>
+            <h2>Schedule a command</h2>
+          </div>
+          <button id="refresh-jobs" class="ghost-button" type="button">Refresh Jobs</button>
+        </div>
+
+        <form id="job-form" class="job-form">
+          <label>
+            <span>Name</span>
+            <input name="name" placeholder="nightly-backup" required />
+          </label>
+          <label>
+            <span>Command</span>
+            <input name="command" placeholder="echo hello cronflow" required />
+          </label>
+          <label>
+            <span>Cron Expression</span>
+            <input name="cron_expression" placeholder="*/5 * * * *" required />
+          </label>
+          <label>
+            <span>Max Retries</span>
+            <input name="max_retries" type="number" min="0" max="10" value="3" required />
+          </label>
+          <label>
+            <span>Retry Delay (s)</span>
+            <input name="retry_delay_s" type="number" min="1" value="30" required />
+          </label>
+          <label>
+            <span>Timeout (s)</span>
+            <input name="timeout_s" type="number" min="1" value="300" required />
+          </label>
+          <label class="toggle">
+            <input name="is_active" type="checkbox" checked />
+            <span>Active immediately</span>
+          </label>
+          <button class="primary-button" type="submit">Create Job</button>
+        </form>
+        <p id="form-message" class="form-message"></p>
+      </section>
+
+      <section class="panel jobs-panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Jobs</p>
+            <h2>Registered workloads</h2>
+          </div>
+        </div>
+        <div id="jobs-grid" class="jobs-grid"></div>
+      </section>
+
+      <section class="panel runs-panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Runs</p>
+            <h2>Execution timeline</h2>
+          </div>
+          <p id="selected-job-label" class="selected-job-label">Select a job to inspect runs.</p>
+        </div>
+        <div id="runs-list" class="runs-list empty-state">
+          No job selected yet.
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+  </html>

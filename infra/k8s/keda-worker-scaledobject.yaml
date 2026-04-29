@@ -1,0 +1,16 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: cronflow-worker-scaler
+  namespace: cronflow
+spec:
+  scaleTargetRef:
+    name: cronflow-worker
+  minReplicaCount: 1
+  maxReplicaCount: 10
+  triggers:
+    - type: redis
+      metadata:
+        address: redis:6379
+        listName: cronflow:jobs
+        listLength: "5"

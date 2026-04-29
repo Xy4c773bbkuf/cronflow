@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cronflow-api
+  namespace: cronflow
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cronflow-api
+  template:
+    metadata:
+      labels:
+        app: cronflow-api
+    spec:
+      containers:
+        - name: api
+          image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/cronflow-api:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: cronflow-config
+            - secretRef:
+                name: cronflow-secrets
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
